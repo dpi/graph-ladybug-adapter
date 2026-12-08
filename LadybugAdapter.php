@@ -87,7 +87,7 @@ final class LadybugAdapter implements Adapter\GraphAdapterInterface, Adapter\Pro
      * A namespace is lower case, because LadybugDB table names are not
      * case-sensitive, so Node_Ab and Node_ab would be the same table.
      */
-    private const NAMESPACE = '/^[a-z][a-z0-9_]{0,63}$/';
+    private const NAMESPACE_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/';
     private const NAMESPACE_RULE = 'a lower-case letter then up to 63 lower-case letters, digits or underscores';
 
     private ?Profile\GraphLoad $lastLoad = null;
@@ -100,7 +100,7 @@ final class LadybugAdapter implements Adapter\GraphAdapterInterface, Adapter\Pro
         private readonly Connection $db,
         private readonly ?string $namespace = null,
     ) {
-        Adapter\Storage\GraphNamespace::check($namespace, self::NAMESPACE, self::NAMESPACE_RULE);
+        Adapter\Storage\GraphNamespace::check($namespace, self::NAMESPACE_PATTERN, self::NAMESPACE_RULE);
         // SHORTEST refuses an upper bound above this setting, which defaults to
         // 30.
         $this->db->run('CALL var_length_extend_max_depth=' . Algorithm\FewestHops\FewestHopsQuery::MAX_HOPS);
@@ -156,7 +156,7 @@ final class LadybugAdapter implements Adapter\GraphAdapterInterface, Adapter\Pro
 
     public function acceptsNamespace(string $namespace): bool
     {
-        return 1 === preg_match(self::NAMESPACE, $namespace);
+        return 1 === preg_match(self::NAMESPACE_PATTERN, $namespace);
     }
 
     /**
@@ -167,7 +167,7 @@ final class LadybugAdapter implements Adapter\GraphAdapterInterface, Adapter\Pro
         return Adapter\Storage\GraphNamespace::extract(
             array_map(static fn (array $row): string => Support\Value::string($row['name']), $this->db->query('CALL show_tables() RETURN name')->fetchAll()),
             '/^Node_(.+)$/',
-            self::NAMESPACE,
+            self::NAMESPACE_PATTERN,
         );
     }
 
